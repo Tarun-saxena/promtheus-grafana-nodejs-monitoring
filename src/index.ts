@@ -8,7 +8,8 @@ const app = express();
 
 app.use(express.json());
 
-app.get("/user", requestCountMiddleware, (req, res) => {
+app.get("/user", requestCountMiddleware, async (req, res) => {
+    await new Promise((resolve) => setTimeout(resolve, 10000));
     res.send({
         name: "John Doe",
         age: 25,

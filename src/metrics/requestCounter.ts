@@ -1,4 +1,5 @@
 import { type NextFunction, type Request, type Response } from "express";
+import { activeRequestsGauge } from "./activeRequests.js";
 import client from "prom-client";
 
 const requestCounter = new client.Counter({
@@ -9,6 +10,7 @@ const requestCounter = new client.Counter({
 
 export const requestCountMiddleware = (req: Request, res: Response, next: NextFunction) => {
     const startTime = Date.now();
+    activeRequestsGauge.inc();
 
     res.on('finish', () => {
         const endTime = Date.now();
@@ -19,6 +21,7 @@ export const requestCountMiddleware = (req: Request, res: Response, next: NextFu
             route: req.url,
             status_code: res.statusCode
         });
+        activeRequestsGauge.dec();
     });
 
     next();
